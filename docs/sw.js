@@ -1,4 +1,4 @@
-const CACHE = 'anket-verisi-temizleyici-v1';
+const CACHE = 'anket-verisi-temizleyici-v2';
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './icons/anket.svg', './icons/anket-192.png', './icons/anket-512.png',

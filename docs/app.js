@@ -180,8 +180,11 @@ async function load(source, sample, version) {
     const responses = parsed.satirlar.map(row => row[i]);
     const name = ascii(baslik);
     const kimlik = kimlikSutunu(baslik, responses);
-    const zaman = /^(?:zaman damgasi|timestamp|(?:baslangic|bitis|tamamlama|tamamlanma) (?:zamani|tarihi|saati)|start (?:time|date)|completion time|end (?:time|date))$/.test(name);
-    return {baslik, ad: degiskenAdi(baslik, names), tip: kimlik ? 'kimlik' : zaman ? 'tarih' : sutunTipi(responses),
+    const tarihSutunu = /^(?:zaman damgasi|timestamp|(?:baslangic|bitis|tamamlama|tamamlanma|son degistirme) (?:zamani|tarihi|saati)|start (?:time|date)|completion time|end (?:time|date)|last modified time)$/.test(name);
+    // Microsoft Forms her satıra benzersiz "Kimlik" (ID) verir; yanıt sayılırsa yinelenen kayıtlar hiç bulunamaz.
+    const satirNo = /^(?:kimlik|id|yanit kimligi|response id)$/.test(name);
+    const zaman = tarihSutunu || satirNo;
+    return {baslik, ad: degiskenAdi(baslik, names), tip: kimlik ? 'kimlik' : tarihSutunu ? 'tarih' : sutunTipi(responses),
       kimlik, zaman, responses, values: [...new Set(responses.filter(v => !bos(v)))]};
   });
   const current = {
