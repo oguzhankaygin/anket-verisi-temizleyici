@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14544e">
+  <meta name="description" content="Forms ve Excel anketlerini tarayıcınızda temizleyin, ölçek puanlarını hesaplayın ve analize hazırlayın.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/anket.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/anket-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <title>Anket Verisi Temizleyici</title>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+  <header class="masthead"><div class="frame toolbar">
+    <a class="brand" href="#icerik"><img alt="" src="./icons/anket.svg" width="34" height="34"> Anket Verisi Temizleyici</a>
+    <div class="actions"><label class="inline">Tema <select id="tema"><option value="">Sistem</option><option value="light">Açık</option><option value="dark">Koyu</option></select></label>
+    <button id="sil" type="button">Verilerimi sil</button></div>
+  </div></header>
+  <main id="icerik" class="frame workspace">
+    <aside aria-label="Çalışma adımları">
+      <nav aria-label="Veri hazırlama adımları"><ol>
+        <li><a href="#veri" aria-current="step">Veriyi yükle</a></li>
+        <li><a href="#esleme">Yanıtları eşle</a></li>
+        <li><a href="#olcek">Ölçekleri tanımla</a></li>
+        <li><a href="#temizlik">Veriyi temizle</a></li>
+        <li><a href="#cikti">Çıktıları al</a></li>
+      </ol></nav>
+      <p class="privacy">Ham yanıtlar bu tarayıcıda kalır.</p>
+      <label class="check"><input type="checkbox" id="sakla"> Bu cihazda sakla <small>Yalnızca eşleme ve ölçek ayarları</small></label>
+    </aside>
+    <div class="content">
+      <section id="veri" aria-labelledby="veri-baslik">
+        <h1 id="veri-baslik">Anket verisini analize hazırlayın</h1>
+        <p class="intro">Forms veya Excel CSV dosyanızı yükleyin. Yanıtları kodlayın, ölçekleri hesaplayın ve temiz veriyi indirin.</p>
+        <div class="import">
+          <div><label for="dosya">CSV dosyası</label><input id="dosya" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></div>
+          <div><label for="metin">CSV metni</label><textarea id="metin" rows="4" spellcheck="false" placeholder="Başlık satırı ve yanıtları buraya yapıştırın"></textarea></div>
+          <div class="actions"><button class="primary" id="yukle" type="button">CSV metnini yükle</button><button id="ornek" type="button">Kurgusal örneği yükle</button></div>
+        </div>
+        <p id="durum" role="status" aria-live="polite" class="status"></p>
+        <div id="yuklu" hidden>
+          <h2>Ham veri önizlemesi</h2><div id="onizleme"></div>
+          <h2>Sütunlar</h2>
+          <label class="check"><input type="checkbox" id="kimlik-cikar" checked> Kimlik sütunlarını çıkar ve katılımcı sıra numarası ekle</label>
+          <div id="sutunlar"></div>
+        </div>
+      </section>
+      <section id="esleme" aria-labelledby="esleme-baslik" hidden>
+        <h2 id="esleme-baslik">Yanıtları eşle</h2><div id="likertler"></div><div id="kategoriler"></div>
+      </section>
+      <section id="olcek" aria-labelledby="olcek-baslik" hidden>
+        <h2 id="olcek-baslik">Ölçekleri tanımla</h2>
+        <p>Alt boyutları ayrı ölçekler olarak ekleyin. Alfa, seçili maddelerin tamamını yanıtlayan kayıtlar üzerinden hesaplanır.</p>
+        <form id="olcek-form" class="settings">
+          <label>Ölçek veya alt boyut adı <input id="olcek-adi" required maxlength="100"></label>
+          <div class="form-row">
+            <label>Puanlama <select id="yontem"><option value="ortalama">Ortalama</option><option value="toplam">Toplam (tam yanıt)</option></select></label>
+            <label>Ortalama için en az yanıt (%) <input id="oran" type="number" min="0" max="100" value="80" required></label>
+            <label>Sayısal maddelerde alt sınır <input id="min" type="number" step="any" value="1" required></label>
+            <label>Sayısal maddelerde üst sınır <input id="max" type="number" step="any" value="5" required></label>
+          </div>
+          <details id="madde-secimi"><summary>Maddeleri ve ters puanlamayı seç</summary><div id="maddeler"></div></details>
+          <div class="actions"><button type="submit" class="primary" id="olcek-kaydet">Ölçeği ekle</button><button id="olcek-iptal" type="button" hidden>Düzenlemeyi iptal et</button></div>
+        </form>
+        <p id="olcek-durum" class="status" role="status"></p><div id="analizler"></div>
+      </section>
+      <section id="temizlik" aria-labelledby="temizlik-baslik" hidden>
+        <h2 id="temizlik-baslik">Veriyi temizle</h2>
+        <p>Ayarları değiştirdiğinizde temizlik ham veriden aynı sırayla yeniden çalışır.</p>
+        <div id="adimlar" class="settings"></div><div id="rapor"></div>
+      </section>
+      <section id="cikti" aria-labelledby="cikti-baslik" hidden>
+        <h2 id="cikti-baslik">Çıktıları al</h2>
+        <div class="form-row">
+          <label>CSV ayırıcı <select id="ayirici"><option value=",">Virgül</option><option value=";">Noktalı virgül</option><option value="tab">Sekme</option></select></label>
+          <label>Ondalık gösterim <select id="ondalik"><option value=".">Nokta</option><option value=",">Virgül</option></select></label>
+          <label class="check"><input id="bom" type="checkbox" checked> Excel için UTF-8 BOM</label>
+        </div>
+        <div class="actions exports">
+          <button id="indir" type="button" class="primary">Temiz CSV</button><button id="kitap-csv" type="button">Kod kitabı CSV</button>
+          <button id="kitap-md" type="button">Kod kitabı Markdown</button><button id="spss" type="button">SPSS sözdizimi</button>
+        </div>
+        <label for="yontem-metni">Veri hazırlama paragrafı</label>
+        <textarea id="yontem-metni" rows="6" readonly></textarea><button id="yontem-kopyala" type="button">Paragrafı kopyala</button>
+        <details class="claude"><summary>Claude’da kontrol ettir</summary>
+          <p>İstem soru başlıklarını, ölçek ayarlarını ve toplu istatistikleri içerir. Paylaşmadan önce metni inceleyin.</p>
+          <label for="istem">Paylaşılacak istem</label><textarea id="istem" readonly rows="4"></textarea>
+          <div class="actions"><button id="claude-ac" type="button">Claude’da aç</button><button id="istem-kopyala" type="button">İstemi kopyala</button></div>
+          <label for="claude-yanit">Claude yanıtı</label><textarea id="claude-yanit" rows="5" spellcheck="false"></textarea>
+          <button id="yanit-oku" type="button">Yanıtı göster</button><div id="inceleme"></div>
+        </details>
+        <p id="cikti-durum" role="status" class="status"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
