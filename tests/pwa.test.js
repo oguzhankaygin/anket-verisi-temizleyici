@@ -31,7 +31,7 @@ test('PWA önbelleği ve manifest dosyaları yayın köküyle eşleşir', async 
   let installation;
   handlers.get('install')({waitUntil: promise => { installation = promise; }});
   await installation;
-  assert.deepEqual(opened, ['anket-verisi-temizleyici-v2']);
+  assert.deepEqual(opened, ['anket-verisi-temizleyici-v3']);
   const expected = ['./', ...readdirSync(root, {recursive: true, withFileTypes: true}).filter(item => item.isFile())
     .map(item => './' + relative(fileURLToPath(root), join(item.parentPath, item.name)).replaceAll('\\', '/'))
     .filter(path => path !== './sw.js')];

@@ -1,3 +1,4 @@
+import {xlsxSatirlari} from './lib/xlsx.js';
 import {csvOku, csvYaz} from './lib/csv.js';
 import {ascii, bos, degiskenAdi, kimlikSutunu, sayi, sutunTipi, tarih} from './lib/sutun.js';
 import {likertEsle, likertSozlukleri} from './lib/likert.js';
@@ -169,9 +170,12 @@ function stepNav() {
 }
 
 async function load(source, sample, version) {
-  const parsed = csvOku(source);
+  const parsed = typeof source === 'string' ? csvOku(source) : {
+    basliklar: (source.satirlar[0] ?? []).map(value => value.trim()),
+    satirlar: source.satirlar.slice(1), rapor: {}
+  };
   if (!parsed.basliklar.some(Boolean)) {
-    $('durum').textContent = 'Başlık satırı bulunamadı. Başlıkları içeren bir CSV metni veya dosyası seçin.';
+    $('durum').textContent = 'Başlık satırı bulunamadı. Başlıkları içeren bir CSV veya Excel dosyası seçin.';
     return;
   }
   const saved = $('sakla').checked ? readSettings() : null;
@@ -210,6 +214,7 @@ async function load(source, sample, version) {
   $('onizleme').replaceChildren(table(['Kayıt', ...parsed.basliklar], parsed.satirlar.slice(0, 10).map((row, i) => [i + 1, ...row]), 'İlk 10 ham kayıt', true));
   const {eksik, fazla, tirnak} = parsed.rapor;
   $('durum').textContent = (sample ? 'Kurgusal örnek yüklendi. ' : '') +
+    (source.atlananSayfa ? `İlk sayfa (${source.sayfa}) okundu; ${source.atlananSayfa} sayfa atlandı. ` : '') +
     `${current.rows.length} kayıt, ${columns.length} sütun. ` +
     (eksik || fazla || tirnak ? `Eksik hücreli satır ${eksik}, fazla hücreli satır ${fazla}, kapanmamış tırnak ${tirnak}. Kısa satırlar tamamlandı ve başlıksız fazla hücreler dışarıda bırakıldı.` : '');
   renderColumns();
@@ -605,14 +610,19 @@ $('dosya').addEventListener('change', async () => {
   const file = $('dosya').files[0];
   if (!file) return;
   const version = ++generation;
+  const excel = /\.xls[xm]?$/i.test(file.name) || file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  if (file.size > 20 * 1024 * 1024) {
+    $('durum').textContent = 'Dosya boyutu 20 MB sınırını aşıyor.';
+    return;
+  }
   try {
-    const source = await file.text();
+    const source = excel ? await xlsxSatirlari(await file.arrayBuffer()) : await file.text();
     if (version === generation) {
       $('metin').value = '';
       await load(source, false, version);
     }
-  } catch {
-    if (version === generation) $('durum').textContent = 'Dosya okunamadı. UTF-8 CSV dosyasını yeniden seçin veya içeriğini yapıştırın.';
+  } catch (error) {
+    if (version === generation) $('durum').textContent = excel ? error.message : 'Dosya okunamadı. UTF-8 CSV dosyasını yeniden seçin veya içeriğini yapıştırın.';
   }
 });
 $('sil').addEventListener('click', () => {
@@ -701,7 +711,7 @@ window.addEventListener('hashchange', stepNav);
 for (const link of document.querySelectorAll('nav a')) link.addEventListener('click', event => {
   if (link.getAttribute('aria-disabled') !== 'true') return;
   event.preventDefault();
-  $('durum').textContent = 'Bu adımı açmak için bir CSV veya kurgusal örnek yükleyin.';
+  $('durum').textContent = 'Bu adımı açmak için CSV, Excel dosyası veya kurgusal örnek yükleyin.';
   $('dosya').focus();
 });
 stepNav();
